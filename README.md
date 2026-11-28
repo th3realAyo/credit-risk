@@ -107,7 +107,7 @@ cd credit-risk
 python -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
-
+```
 | Task | Command |
 |---|---|
 | Open the notebook | `jupyter notebook credit_risk.ipynb`, then *Restart & Run All* (3-10 min on an 8-core laptop; model search dominates) |
