@@ -105,9 +105,8 @@ Requires Python 3.12.
 git clone https://github.com/th3realAyo/credit-risk.git
 cd credit-risk
 python -m venv .venv
-source .venv/bin/activate          # Windows: .venv\Scripts\activate
-pip install -r requirements.txt    # add -dev for tests, lint and notebook execution
-```
+source .venv/bin/activate
+pip install -r requirements.txt
 
 | Task | Command |
 |---|---|
@@ -120,53 +119,6 @@ The first notebook or test run needs internet access to download the dataset (~1
 The app uses the committed model in `outputs/` and needs no data. Re-running the notebook
 regenerates the model.
 
-## Repository structure
-
-```
-credit-risk/
-├── credit_risk.ipynb       # primary workflow: EDA, modelling, evaluation, fairness, export
-├── credit_pipeline.py      # shared logic: pinned Kaggle download, validation, cleaning,
-│                           #   preprocessing, cost rule
-├── app.py                  # Streamlit demo that loads the exported pipeline
-├── outputs/                # trained pipeline (.joblib) and metrics.json
-├── tests/                  # data, pipeline, artefact, app and notebook-hygiene tests
-├── .github/workflows/ci.yml
-├── requirements.txt        # pinned runtime dependencies
-├── requirements-dev.txt    # + pytest, ruff, nbconvert
-└── pyproject.toml          # ruff and pytest configuration
-```
-
-## Continuous integration
-
-GitHub Actions runs three jobs on every push to `main` and on every pull request:
-
-- **lint**: `ruff check` and `ruff format --check` on the Python files and the notebook.
-- **test**: installs the pinned dependencies, runs `pip check`, then runs the test suite.
-- **notebook**: executes the notebook from a fresh kernel, re-tests the newly trained
-  artefacts and the app against them, and uploads the executed notebook as a build
-  artefact.
-
-## Future work
-
-- **Fairness mitigation**: compare group-specific thresholds, reweighing, or
-  constraint-based training (e.g. Fairlearn), reporting the cost/parity trade-off.
-- **Richer data**: the full 20-attribute Statlog set adds credit history and employment
-  length; a larger modern dataset (e.g. Home Credit) would tighten the confidence intervals.
-- **Cost realism**: replace the fixed 5:1 matrix with loan-level costs based on credit
-  amount, margin and loss-given-default.
-- **Explainability**: per-applicant explanations (SHAP) and reason codes, as adverse-action
-  notices require.
-- **Robustness**: nested cross-validation for an unbiased selection estimate, probability
-  calibration (isotonic or Platt), and monotonic constraints (e.g. risk non-decreasing in
-  duration).
-- **Monitoring**: input-drift and calibration checks if the model were ever served.
-
-## Contributing
-
-Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for setup, the
-notebook workflow (restart and run all before committing) and the checks CI enforces.
-
 ## License
 
-Code is released under the [MIT License](LICENSE). The dataset is CC BY 4.0
-(Hofmann, 1994).
+Code is released under the [MIT License](LICENSE).
