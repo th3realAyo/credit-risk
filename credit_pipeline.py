@@ -26,7 +26,6 @@ POSITIVE_LABEL = "bad"
 NUMERIC_FEATURES = ["age", "job", "credit_amount", "duration"]
 CATEGORICAL_FEATURES = ["housing", "saving_accounts", "checking_account", "purpose"]
 FEATURES = NUMERIC_FEATURES + CATEGORICAL_FEATURES
-PROTECTED_ATTRIBUTES = ["sex", "age"]
 NO_ACCOUNT = "none"
 
 ALLOWED_CATEGORIES = {
@@ -65,15 +64,6 @@ def file_sha256(path: Path) -> str:
 
 
 def download_dataset() -> Path:
-    """Fetch the pinned dataset with kagglehub and verify its checksum.
-
-    kagglehub caches the download (~/.cache/kagglehub by default), so only the first
-    call needs network access. Public datasets download without Kaggle credentials.
-
-    kagglehub's info logs and progress bar print the absolute cache path, which would
-    leak machine-specific paths into the committed notebook, so both are silenced here.
-    Warnings and errors still surface.
-    """
     kagglehub_logger = logging.getLogger("kagglehub")
     previous_level = kagglehub_logger.level
     kagglehub_logger.setLevel(logging.WARNING)
@@ -102,11 +92,6 @@ def clean(raw: pd.DataFrame) -> pd.DataFrame:
 
 
 def validate(df: pd.DataFrame, training: bool = True) -> None:
-    """Raise ValueError describing every schema violation found in a cleaned frame.
-
-    Training data must also carry the target and the audit-only `sex` column;
-    inference requests need only the model features.
-    """
     expected = FEATURES + (["sex", TARGET] if training else [])
     problems = [f"missing column '{c}'" for c in expected if c not in df.columns]
 
@@ -136,17 +121,10 @@ def validate(df: pd.DataFrame, training: bool = True) -> None:
 
 
 def encode_target(y: pd.Series) -> np.ndarray:
-    """Map the risk label to 1 for 'bad' (the event of interest) and 0 for 'good'."""
     return (y == POSITIVE_LABEL).astype(int).to_numpy()
 
 
 def build_preprocessor(scale_numeric: bool = False) -> ColumnTransformer:
-    """One-hot encode nominal features; scale numerics only for linear models.
-
-    One-hot rather than label encoding: purpose and housing have no order, and the
-    'none' account category does not sit on the little < moderate < rich scale.
-    Unseen categories at inference time are encoded as all-zeros instead of failing.
-    """
     numeric = StandardScaler() if scale_numeric else "passthrough"
     return ColumnTransformer(
         [
@@ -180,12 +158,6 @@ def expected_cost(y_true: np.ndarray, p_bad: np.ndarray, threshold: float) -> fl
 
 
 def cost_optimal_threshold(y_true: np.ndarray, p_bad: np.ndarray) -> tuple[float, float]:
-    """Return (threshold, cost) minimising expected cost over the observed scores.
-
-    Ties are broken towards the higher threshold, i.e. the fewer rejections.
-    Runs in O(n log n): after sorting by score, the errors at every candidate
-    threshold follow from cumulative counts instead of a full pass per threshold.
-    """
     y_true, p_bad = np.asarray(y_true), np.asarray(p_bad)
     order = np.argsort(p_bad, kind="stable")
     p_sorted, y_sorted = p_bad[order], y_true[order]

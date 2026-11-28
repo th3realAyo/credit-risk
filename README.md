@@ -2,8 +2,8 @@
 
 Predicting whether a credit applicant is a good or bad risk using the German Credit dataset.
 The model's probability is turned into an approve/reject decision that minimises expected
-lending cost. The analysis lives in a single notebook, backed by a small tested module, a
-Streamlit demo and CI.
+lending cost. The analysis lives in a single notebook, backed by a small tested module and a
+Streamlit demo.
 
 ## Problem
 
@@ -27,11 +27,10 @@ for this public dataset, and the file is cached after the first run. For reprodu
 handle is pinned to `kabure/german-credit-data-with-risk/versions/1`, and the file's SHA-256
 checksum is verified before use, so a re-upload on Kaggle cannot silently change the results.
 
-Missing savings and
-checking values are **not** missing data. Their counts (183 and 394) match the original
-Statlog codes for *no savings account* and *no checking account* exactly, so they are
-encoded as a `none` category. Applicants with no checking account have the lowest bad rate
-(12%).
+Missing savings and checking values are **not** missing data. Their counts (183 and 394)
+match the original Statlog codes for *no savings account* and *no checking account* exactly,
+so they are encoded as a `none` category. Applicants with no checking account have the
+lowest bad rate (12%).
 
 ## Method
 
@@ -50,52 +49,15 @@ encoded as a `none` category. Applicants with no checking account have the lowes
 6. **Fairness audit**: rejection, false-rejection and missed-bad rates by sex and age group
    (<25 vs 25+), with approval-rate ratios.
 
-## Results
+## Project structure
 
-Cross-validation on the training set (mean +/- SD over 15 folds):
-
-| Model | ROC-AUC | PR-AUC | Brier |
-|---|---|---|---|
-| **XGBoost** (selected) | **0.766 +/- 0.045** | 0.607 | 0.170 |
-| Random forest | 0.765 +/- 0.048 | 0.611 | 0.170 |
-| Logistic regression | 0.751 +/- 0.043 | 0.576 | 0.176 |
-| Extra trees | 0.747 +/- 0.047 | 0.566 | 0.180 |
-| Decision tree | 0.726 +/- 0.048 | 0.501 | 0.186 |
-| Majority class | 0.500 | 0.300 | 0.210 |
-
-XGBoost and random forest are statistically indistinguishable. The ranking among the
-ensembles should not be over-read.
-
-Held-out test set (n = 200), XGBoost at the cost-optimal threshold of 0.164:
-
-| Metric | Estimate | 95% CI |
-|---|---|---|
-| ROC-AUC | 0.779 | 0.702 - 0.850 |
-| PR-AUC | 0.654 | 0.533 - 0.770 |
-| Brier score | 0.165 | 0.138 - 0.194 |
-| **Expected cost / applicant** | **0.530** | 0.425 - 0.660 |
-| Recall (bad) / precision (bad) | 0.917 / 0.404 | |
-
-| Policy | Expected cost / applicant |
-|---|---|
-| **Model @ cost-optimal threshold** | **0.53** |
-| Model @ default 0.5 threshold | 0.90 |
-| Reject everyone | 0.70 |
-| Approve everyone | 1.50 |
-
-**Interpretation.** The strongest predictors are checking-account status, loan duration,
-credit amount and savings. Under the 5:1 cost matrix the optimal policy is conservative: it
-rejects 68% of applicants to catch 92% of bad ones.
-
-**Fairness.** The audit flags large disparities. Approval-rate ratios are 0.54 for women vs
-men (n = 60 women) and 0.10 for under-25s vs older applicants (n = 28). Good applicants in
-both groups were also wrongly rejected much more often, so the gap is not explained by
-base rates alone. This model is a methodological study and **must not be used for real
-lending decisions** without bias mitigation, validation on current data and regulatory
-review.
-
-All figures come from the committed run of `credit_risk.ipynb` and are recorded in
-[`outputs/metrics.json`](outputs/metrics.json).
+```
+credit_risk.ipynb     analysis: EDA, model selection, threshold, evaluation, fairness audit
+credit_pipeline.py    shared data loading, validation, preprocessing and cost functions
+app.py                Streamlit demo that serves the trained model
+outputs/              trained model (credit_risk_model.joblib) and metrics.json
+tests/                pytest suite for the data, pipeline, artefacts and notebook
+```
 
 ## Getting started
 
@@ -105,9 +67,10 @@ Requires Python 3.12.
 git clone https://github.com/th3realAyo/credit-risk.git
 cd credit-risk
 python -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
+pip install -r requirements.txt  # or requirements-dev.txt to also run tests and lint
 ```
+
 | Task | Command |
 |---|---|
 | Open the notebook | `jupyter notebook credit_risk.ipynb`, then *Restart & Run All* (3-10 min on an 8-core laptop; model search dominates) |
