@@ -1,5 +1,14 @@
+# Environments
 venv/
 .venv/
+.env
+
+# Python / tooling caches
 __pycache__/
 *.pyc
-.env
+.pytest_cache/
+.ruff_cache/
+
+# Jupyter
+.ipynb_checkpoints/
+executed.ipynb

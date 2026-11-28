@@ -1,0 +1,126 @@
+{
+  "model": "XGBoost",
+  "hyperparameters": {
+    "model__colsample_bytree": 0.7,
+    "model__learning_rate": 0.03,
+    "model__max_depth": 3,
+    "model__n_estimators": 200,
+    "model__subsample": 0.8
+  },
+  "features": [
+    "age",
+    "job",
+    "credit_amount",
+    "duration",
+    "housing",
+    "saving_accounts",
+    "checking_account",
+    "purpose"
+  ],
+  "decision_threshold": 0.16420318186283112,
+  "cost_matrix": {
+    "approve_bad": 5.0,
+    "reject_good": 1.0
+  },
+  "cv_training": {
+    "XGBoost": {
+      "roc_auc_mean": 0.7658,
+      "roc_auc_std": 0.0445,
+      "pr_auc_mean": 0.6069,
+      "pr_auc_std": 0.0733,
+      "brier_mean": 0.17,
+      "brier_std": 0.0147
+    },
+    "Random forest": {
+      "roc_auc_mean": 0.7651,
+      "roc_auc_std": 0.0484,
+      "pr_auc_mean": 0.6109,
+      "pr_auc_std": 0.0745,
+      "brier_mean": 0.17,
+      "brier_std": 0.0157
+    },
+    "Logistic regression": {
+      "roc_auc_mean": 0.7512,
+      "roc_auc_std": 0.0433,
+      "pr_auc_mean": 0.5764,
+      "pr_auc_std": 0.0717,
+      "brier_mean": 0.1756,
+      "brier_std": 0.012
+    },
+    "Extra trees": {
+      "roc_auc_mean": 0.747,
+      "roc_auc_std": 0.047,
+      "pr_auc_mean": 0.5663,
+      "pr_auc_std": 0.0701,
+      "brier_mean": 0.1796,
+      "brier_std": 0.0092
+    },
+    "Decision tree": {
+      "roc_auc_mean": 0.7256,
+      "roc_auc_std": 0.0479,
+      "pr_auc_mean": 0.5014,
+      "pr_auc_std": 0.0595,
+      "brier_mean": 0.1855,
+      "brier_std": 0.0162
+    },
+    "Majority class (dummy)": {
+      "roc_auc_mean": 0.5,
+      "roc_auc_std": 0.0,
+      "pr_auc_mean": 0.3,
+      "pr_auc_std": 0.0,
+      "brier_mean": 0.21,
+      "brier_std": 0.0
+    }
+  },
+  "test": {
+    "roc_auc": {
+      "estimate": 0.7786,
+      "ci95_low": 0.7023,
+      "ci95_high": 0.8497
+    },
+    "pr_auc": {
+      "estimate": 0.6544,
+      "ci95_low": 0.5333,
+      "ci95_high": 0.7703
+    },
+    "brier": {
+      "estimate": 0.165,
+      "ci95_low": 0.138,
+      "ci95_high": 0.1942
+    },
+    "expected_cost": {
+      "estimate": 0.53,
+      "ci95_low": 0.425,
+      "ci95_high": 0.66
+    },
+    "recall_bad": {
+      "estimate": 0.9167
+    },
+    "precision_bad": {
+      "estimate": 0.4044
+    },
+    "rejection_rate": {
+      "estimate": 0.68
+    }
+  },
+  "test_policy_costs": {
+    "XGBoost @ cost-optimal threshold (0.164)": 0.53,
+    "XGBoost @ default 0.5": 0.9,
+    "Approve everyone": 1.5,
+    "Reject everyone": 0.7
+  },
+  "data": {
+    "source": "kaggle:kabure/german-credit-data-with-risk/versions/1/german_credit_data.csv",
+    "sha256": "42be3b82a2e5073bd5ca23bce1d1c31426b78f72d20cd892f3aacaa2ba30a075",
+    "n_train": 800,
+    "n_test": 200,
+    "random_state": 42
+  },
+  "versions": {
+    "python": "3.12.0",
+    "scikit-learn": "1.9.1",
+    "xgboost": "3.4.1",
+    "pandas": "2.3.3",
+    "numpy": "2.5.3"
+  }
+}
