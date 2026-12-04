@@ -110,7 +110,6 @@
     "Reject everyone": 0.7
   },
   "data": {
-    "source": "kaggle:kabure/german-credit-data-with-risk/versions/1/german_credit_data.csv",
     "sha256": "42be3b82a2e5073bd5ca23bce1d1c31426b78f72d20cd892f3aacaa2ba30a075",
     "n_train": 800,
     "n_test": 200,

@@ -1,8 +1,3 @@
-"""Streamlit front-end for the credit-risk pipeline trained in credit_risk.ipynb.
-
-Run with:  streamlit run app.py
-"""
-
 import json
 from pathlib import Path
 
